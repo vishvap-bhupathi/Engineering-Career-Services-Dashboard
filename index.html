@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Career Services Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --card-border: #e2ddd6;
+    --text-primary: #1a1814;
+    --text-secondary: #6b6560;
+    --ECH: #2d5fa6;
+    --ECH-light: #deeaf8;
+    --mcs: #c8410a;
+    --mcs-light: #fde8df;
+    --accent3: #1a7a4a;
+    --gold: #d4a017;
+    --tag-bg: #f0ede8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; }
+
+  .header {
+    background: var(--text-primary);
+    padding: 32px 48px 28px;
+    position: relative; overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 360px; height: 360px; background: var(--ECH); border-radius: 50%; opacity: 0.1;
+  }
+  .header::after {
+    content: ''; position: absolute; bottom: -60px; right: 200px;
+    width: 200px; height: 200px; background: var(--mcs); border-radius: 50%; opacity: 0.08;
+  }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .header-label { font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: #8fafd4; margin-bottom: 8px; }
+  .header h1 { font-family: 'Syne', sans-serif; font-size: clamp(20px, 3vw, 34px); font-weight: 800; color: #fff; line-height: 1.15; }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 8px; }
+  .header-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .badge { padding: 5px 13px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+  .badge-ECH { background: var(--ECH); color: #fff; }
+  .badge-mcs { background: var(--mcs); color: #fff; }
+
+  .legend-row {
+    background: var(--text-primary);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 12px 48px;
+    display: flex; gap: 28px; align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.75); }
+  .legend-dot { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+
+  .section-divider {
+    padding: 20px 32px 0;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-divider-label {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; white-space: nowrap;
+    padding: 5px 12px; border-radius: 3px;
+  }
+  .section-divider-line { flex: 1; height: 1px; background: var(--card-border); }
+
+  .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 18px 32px 28px; }
+  .card { background: var(--surface); border: 1px solid var(--card-border); border-radius: 6px; padding: 22px; }
+  .card.full-width { grid-column: 1 / -1; }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-secondary);
+    margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+  }
+  .ct-dot { width: 12px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+
+  .chart-wrap { position: relative; height: 240px; }
+  .chart-wrap-sm { position: relative; height: 175px; }
+
+  .compare-nums { display: flex; }
+  .cn-col { flex: 1; padding: 24px 28px; text-align: center; }
+  .cn-col:first-child { border-right: 1px solid var(--card-border); }
+  .cn-num { font-family: 'Syne', sans-serif; font-size: 56px; font-weight: 800; line-height: 1; }
+  .cn-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-top: 6px; line-height: 1.4; }
+  .cn-sub { font-size: 11px; color: var(--text-secondary); margin-top: 8px; }
+  .cn-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 3px; margin-top: 8px; letter-spacing: 0.5px; }
+
+  .mini-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-kpi { border-radius: 5px; padding: 14px 16px; }
+  .kpi-label { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 4px; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+  .kpi-ECH { color: var(--ECH); }
+  .kpi-mcs { color: var(--mcs); }
+
+  .insight-banner {
+    margin: 16px 32px 0; border-radius: 6px; padding: 16px 22px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .insight-icon { font-size: 22px; flex-shrink: 0; }
+  .insight-text { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; color: #fff; line-height: 1.45; }
+  .insight-text span { background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 3px; }
+
+  .level-bars { display: flex; flex-direction: column; gap: 11px; }
+  .level-row { display: flex; align-items: center; gap: 10px; }
+  .level-label { font-size: 12px; font-weight: 500; width: 100px; flex-shrink: 0; }
+  .level-bar-track { flex: 1; height: 24px; background: var(--tag-bg); border-radius: 3px; overflow: hidden; }
+  .level-bar-fill { height: 100%; border-radius: 3px; display: flex; align-items: center; padding-left: 8px; }
+  .level-bar-fill span { font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; }
+  .level-count { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; width: 32px; text-align: right; flex-shrink: 0; }
+
+  .outcome-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .outcome-tag {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--tag-bg); border-radius: 5px; padding: 8px 12px 7px;
+    transition: transform 0.15s, background 0.15s; border: 1.5px solid transparent;
+  }
+  .outcome-tag:hover { transform: translateY(-2px); background: var(--mcs-light); border-color: var(--mcs); }
+  .outcome-tag .tag-count { font-family: 'Syne', sans-serif; font-weight: 800; color: var(--mcs); }
+  .outcome-tag .tag-label { font-size: 10px; font-weight: 500; color: var(--text-secondary); margin-top: 2px; text-align: center; }
+
+  .advisor-list { display: flex; flex-direction: column; }
+  .advisor-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--tag-bg); }
+  .advisor-row:last-child { border-bottom: none; }
+  .advisor-rank { font-size: 10px; font-weight: 700; color: var(--text-secondary); width: 18px; text-align: right; flex-shrink: 0; }
+  .advisor-name { flex: 1; font-size: 12px; }
+  .advisor-bar-wrap { width: 90px; height: 5px; background: var(--tag-bg); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .advisor-bar { height: 100%; border-radius: 3px; }
+  .advisor-count { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; width: 26px; text-align: right; flex-shrink: 0; }
+
+  .status-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status-chip { flex: 1; min-width: 65px; padding: 11px 8px; border-radius: 5px; text-align: center; background: var(--tag-bg); }
+  .status-chip .s-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+  .status-chip .s-label { font-size: 10px; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+
+  .advisor-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .ccol-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 8px; border-radius: 3px; margin-bottom: 10px; display: inline-block; }
+
+  .note { font-size: 11px; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; }
+
+  .footer { text-align: center; padding: 18px; font-size: 11px; color: var(--text-secondary); letter-spacing: 0.5px; border-top: 1px solid var(--card-border); margin-top: 12px; }
+
+  @media (max-width: 780px) {
+    .dashboard-grid { grid-template-columns: 1fr; padding: 14px 16px 24px; }
+    .card.full-width { grid-column: 1; }
+    .header { padding: 24px 20px 20px; }
+    .legend-row { padding: 12px 20px; flex-wrap: wrap; }
+    .section-divider { padding: 14px 16px 0; }
+    .insight-banner { margin: 14px 16px 0; }
+    .compare-nums { flex-direction: column; }
+    .cn-col:first-child { border-right: none; border-bottom: 1px solid var(--card-border); }
+    .advisor-cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-label">CU Boulder · Career Services</div>
+      <h1>Engineering Students<br>Career Appointments</h1>
+      <div class="header-sub">Comparing Engineering Career Services (ECH) vs. Main Career Services (MCS) · 2025–2026</div>
+    </div>
+    <div class="header-badges">
+      <div class="badge badge-ECH">🔵 ECH — 524 appointments</div>
+      <div class="badge badge-mcs">🟠 MCS (Eng students) — 299 appointments</div>
+    </div>
+  </div>
+</div>
+<div class="legend-row">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--ECH)"></div>Engineering Career Services (ECH)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--mcs)"></div>Main Career Services — Engineering Students (MCS)</div>
+</div>
+
+<!-- ══════════════════════ OVERVIEW ══════════════════════ -->
+<div class="section-divider">
+  <div class="section-divider-label" style="background:var(--text-primary);color:#fff">Overview</div>
+  <div class="section-divider-line"></div>
+</div>
+
+<div class="insight-banner" style="background:#2d3a4a;">
+  <div class="insight-icon">📊</div>
+  <div class="insight-text">
+    Engineering students made <span>823 total career appointments</span> across both offices —
+    ECH handled <span>64%</span> while MCS absorbed <span>36%</span>.
+    Redirecting resume &amp; job-search MCS visits to ECH could shift ~<span>213 additional appointments/year</span> to the right place.
+  </div>
+</div>
+
+<div class="dashboard-grid">
+
+  <!-- Big Compare -->
+  <div class="card full-width">
+    <div class="card-title"><div class="ct-dot" style="background:var(--text-primary)"></div>Total Appointments — Side by Side</div>
+    <div class="compare-nums">
+      <div class="cn-col">
+        <div class="cn-num" style="color:var(--ECH)">524</div>
+        <div class="cn-label">Engineering Career Services (ECH)</div>
+        <div class="cn-sub">Fall 2025 + Spring 2026</div>
+        <div class="cn-tag" style="background:var(--ECH-light);color:var(--ECH)">RIGHT DESTINATION ✓</div>
+      </div>
+      <div class="cn-col">
+        <div class="cn-num" style="color:var(--mcs)">299</div>
+        <div class="cn-label">Main Career Services — Eng Students Only</div>
+        <div class="cn-sub">Aug 2025 – Mar 2026</div>
+        <div class="cn-tag" style="background:var(--mcs-light);color:var(--mcs)">OPPORTUNITY TO REDIRECT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECH KPIs -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--ECH)"></div>ECH — Key Numbers</div>
+    <div class="mini-kpi-grid">
+      <div class="mini-kpi" style="background:var(--ECH-light)">
+        <div class="kpi-label">Fall 2025</div>
+        <div class="kpi-value kpi-ECH">243</div>
+        <div class="kpi-sub">Sep 1 – Dec 19</div>
+      </div>
+      <div class="mini-kpi" style="background:var(--ECH-light)">
+        <div class="kpi-label">Spring 2026</div>
+        <div class="kpi-value kpi-ECH">281</div>
+        <div class="kpi-sub">Jan 1 – Mar 31</div>
+      </div>
+      <div class="mini-kpi" style="background:var(--tag-bg)">
+        <div class="kpi-label">Avg / Month</div>
+        <div class="kpi-value">~65</div>
+        <div class="kpi-sub">over 8 months</div>
+      </div>
+      <div class="mini-kpi" style="background:var(--tag-bg)">
+        <div class="kpi-label">Semester Split</div>
+        <div class="kpi-value">50/50</div>
+        <div class="kpi-sub">Very consistent</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MCS KPIs -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS (Eng Students) — Key Numbers</div>
+    <div class="mini-kpi-grid">
+      <div class="mini-kpi" style="background:var(--mcs-light)">
+        <div class="kpi-label">Attended</div>
+        <div class="kpi-value kpi-mcs">233</div>
+        <div class="kpi-sub">78% show rate</div>
+      </div>
+      <div class="mini-kpi" style="background:var(--mcs-light)">
+        <div class="kpi-label">No-Show / Decline</div>
+        <div class="kpi-value kpi-mcs">55</div>
+        <div class="kpi-sub">18% of bookings</div>
+      </div>
+      <div class="mini-kpi" style="background:var(--tag-bg)">
+        <div class="kpi-label">Undergrad</div>
+        <div class="kpi-value">165</div>
+        <div class="kpi-sub">55% of eng visits</div>
+      </div>
+      <div class="mini-kpi" style="background:var(--tag-bg)">
+        <div class="kpi-label">Graduate</div>
+        <div class="kpi-value">134</div>
+        <div class="kpi-sub">Masters + PhD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Where are they going donut -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--text-primary)"></div>Where Are Eng Students Going? (823 total)</div>
+    <div class="chart-wrap-sm">
+      <canvas id="universeChart"></canvas>
+    </div>
+    <div class="note">Of 823 total engineering career appointments, ECH already handles the majority — but 36% still flow to Main Career Services.</div>
+  </div>
+
+  <!-- Combined monthly -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--text-primary)"></div>ECH vs MCS — Monthly Volume Comparison</div>
+    <div class="chart-wrap-sm">
+      <canvas id="combinedChart"></canvas>
+    </div>
+    <div class="note">* ECH monthly figures estimated from semester totals. MCS data is exact. Aug 2025 ECH data not available.</div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════ ECH SECTION ══════════════════════ -->
+<div class="section-divider">
+  <div class="section-divider-label" style="background:var(--ECH);color:#fff">Engineering Career Services (ECH)</div>
+  <div class="section-divider-line"></div>
+</div>
+
+<div class="dashboard-grid">
+
+  <!-- ECH advisor grouped bar -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--ECH)"></div>ECH — advisor Load: Fall vs Spring</div>
+    <div class="chart-wrap">
+      <canvas id="ECHAdvisorChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ECH advisor Lists -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--ECH)"></div>ECH — advisor Breakdown by Semester</div>
+    <div class="advisor-cols">
+      <div>
+        <div class="ccol-label" style="background:var(--ECH-light);color:var(--ECH)">Fall 2025 · 243 total</div>
+        <div class="advisor-list" id="ECHAdvisorFall"></div>
+      </div>
+      <div>
+        <div class="ccol-label" style="background:var(--ECH-light);color:var(--ECH)">Spring 2026 · 281 total</div>
+        <div class="advisor-list" id="ECHAdvisorSpring"></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--tag-bg);">
+      💡 Monica carries the highest consistent load both semesters. Dewi's volume grew <strong>+46%</strong> from Fall→Spring. Andrew North, Carson, Benjamin Weihrauch, and Hailey joined in Spring 2026.
+    </div>
+  </div>
+
+  <!-- ECH Semester donut -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--ECH)"></div>ECH — Semester Share</div>
+    <div class="chart-wrap-sm">
+      <canvas id="ECHSemesterChart"></canvas>
+    </div>
+    <div style="display:flex;gap:24px;justify-content:center;margin-top:12px;">
+      <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--ECH)">243</div><div class="note" style="margin:0">Fall 2025</div></div>
+      <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#4a85c8">281</div><div class="note" style="margin:0">Spring 2026</div></div>
+    </div>
+  </div>
+
+
+</div>
+
+<!-- ══════════════════════ MCS SECTION ══════════════════════ -->
+<div class="section-divider">
+  <div class="section-divider-label" style="background:var(--mcs);color:#fff">Main Career Services — Engineering Students</div>
+  <div class="section-divider-line"></div>
+</div>
+
+<div class="insight-banner" style="background:var(--mcs);">
+  <div class="insight-icon">💡</div>
+  <div class="insight-text">
+    <span>71%</span> of engineering students booking MCS cite resume, internship, or job-search needs — core ECH services.
+    Redirecting these represents ~<span>213 visits/year</span> that should be coming to ECH instead.
+  </div>
+</div>
+
+<div class="dashboard-grid">
+
+  <!-- MCS Monthly -->
+  <div class="card full-width">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS — Monthly Volume (Engineering Students Only)</div>
+    <div class="chart-wrap">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Academic Level + Status -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS — Academic Level of Eng Students</div>
+    <div class="level-bars" id="levelBars"></div>
+    <div style="margin-top:20px;">
+      <div class="card-title" style="margin-bottom:10px;"><div class="ct-dot" style="background:var(--mcs)"></div>Appointment Status</div>
+      <div class="status-row">
+        <div class="status-chip"><div class="s-val" style="color:#1a7a4a">233</div><div class="s-label">Attended</div></div>
+        <div class="status-chip"><div class="s-val" style="color:var(--mcs)">45</div><div class="s-label">Declined</div></div>
+        <div class="status-chip"><div class="s-val" style="color:var(--gold)">10</div><div class="s-label">No Show</div></div>
+        <div class="status-chip"><div class="s-val" style="color:var(--ECH)">6</div><div class="s-label">Confirmed</div></div>
+        <div class="status-chip"><div class="s-val" style="color:#aaa">4</div><div class="s-label">Cancelled</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Redirect pie -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS Eng Visits — Redirectable to ECH?</div>
+    <div class="chart-wrap-sm">
+      <canvas id="redirectChart"></canvas>
+    </div>
+    <div class="note">Resume, Internship, Job Search, Cover Letter &amp; Interview Prep are all core ECH services. ~71% of MCS eng visits fall into these categories.</div>
+  </div>
+
+  <!-- Undergrad Majors -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS — Top Undergrad Majors</div>
+    <div class="chart-wrap">
+      <canvas id="ugrdChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Grad Programs -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS — Top Graduate Programs</div>
+    <div class="chart-wrap">
+      <canvas id="gradChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Why they come -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS — Why Eng Students Are Coming</div>
+    <div class="outcome-grid" id="outcomeGrid"></div>
+    <div class="note">* Many appointments cite multiple needs. Counts reflect keyword matches in student-submitted descriptions.</div>
+  </div>
+
+  <!-- MCS Advisors -->
+  <div class="card">
+    <div class="card-title"><div class="ct-dot" style="background:var(--mcs)"></div>MCS — Appointments by Booking Slot</div>
+    <div class="advisor-list" id="advisorList"></div>
+  </div>
+
+</div>
+
+<div class="footer">Engineering Career Services · CU Boulder · ECH: Fall 2025 + Spring 2026 (485 appts) · MCS Engineering Students: Aug 2025–Mar 2026 (299 appts) · Anonymized</div>
+
+<script>
+const ECH = '#2d5fa6';
+const ECH_L = '#7aaad4';
+const MCS = '#c8410a';
+const MCS_L = '#e8845a';
+const G3 = '#1a7a4a';
+const GOLD = '#d4a017';
+const GRAY = '#d4cfc9';
+
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.color = '#6b6560';
+
+// ── Universe donut ──
+new Chart(document.getElementById('universeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['ECH — 524 (64%)', 'MCS Eng Students — 299 (36%)'],
+    datasets: [{ data: [524, 299], backgroundColor: [ECH, MCS], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '62%',
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 10, padding: 10 } } }
+  }
+});
+
+// ── Combined monthly ──
+new Chart(document.getElementById('combinedChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Aug 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Dec 25', 'Jan 26', 'Feb 26', 'Mar 26'],
+    datasets: [
+      { label: 'ECH (est.)', data: [null, 61, 61, 61, 60, 81, 81, 80], backgroundColor: ECH, borderRadius: 3, borderSkipped: false },
+      { label: 'MCS — Eng', data: [36, 74, 43, 25, 16, 29, 47, 29], backgroundColor: MCS, borderRadius: 3, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 }, padding: 8 } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: { grid: { color: '#f0ede8' }, beginAtZero: true, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ── ECH grouped bar ──
+new Chart(document.getElementById('ECHAdvisorChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Monica', 'Laura', 'Dewi', 'Andrew N.', 'Carson', 'Benjamin', 'Hailey'],
+    datasets: [
+      { label: 'Fall 2025', data: [109, 97, 37, 0, 0, 0, 0], backgroundColor: ECH, borderRadius: 3, borderSkipped: false },
+      { label: 'Spring 2026', data: [96, 68, 54, 30, 17, 9, 7], backgroundColor: ECH_L, borderRadius: 3, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 }, padding: 8 } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12 } } },
+      y: { grid: { color: '#f0ede8' }, beginAtZero: true, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ── ECH advisor lists ──
+const fallData = [{ name: 'Monica', count: 109 }, { name: 'Laura', count: 97 }, { name: 'Dewi', count: 37 }];
+const springData = [{ name: 'Monica', count: 96 }, { name: 'Laura', count: 68 }, { name: 'Dewi', count: 54 }, { name: 'Andrew North', count: 30 }, { name: 'Carson', count: 17 }, { name: 'Benjamin Weihrauch', count: 9 }, { name: 'Hailey', count: 7 }];
+
+document.getElementById('ECHAdvisorFall').innerHTML = fallData.map((a,i) => `
+  <div class="advisor-row">
+    <div class="advisor-rank">${i+1}</div>
+    <div class="advisor-name">${a.name}</div>
+    <div class="advisor-bar-wrap"><div class="advisor-bar" style="width:${Math.round(a.count/109*100)}%;background:${ECH}"></div></div>
+    <div class="advisor-count">${a.count}</div>
+  </div>`).join('');
+
+document.getElementById('ECHAdvisorSpring').innerHTML = springData.map((a,i) => `
+  <div class="advisor-row">
+    <div class="advisor-rank">${i+1}</div>
+    <div class="advisor-name">${a.name}</div>
+    <div class="advisor-bar-wrap"><div class="advisor-bar" style="width:${Math.round(a.count/96*100)}%;background:${ECH_L}"></div></div>
+    <div class="advisor-count">${a.count}</div>
+  </div>`).join('');
+
+// ── ECH semester donut ──
+new Chart(document.getElementById('ECHSemesterChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Fall 2025', 'Spring 2026'],
+    datasets: [{ data: [243, 281], backgroundColor: [ECH, ECH_L], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '65%',
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 10 } } }
+  }
+});
+
+
+// ── MCS Monthly ──
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Aug 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Dec 25', 'Jan 26', 'Feb 26', 'Mar 26'],
+    datasets: [{
+      label: 'MCS Eng Appointments',
+      data: [36, 74, 43, 25, 16, 29, 47, 29],
+      backgroundColor: ['#e0c4bb','#c8410a','#e0c4bb','#e0c4bb','#e0c4bb','#e0c4bb','#e87d50','#e0c4bb'],
+      borderRadius: 3, borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.raw} appointments` } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12 } } },
+      y: { grid: { color: '#f0ede8' }, beginAtZero: true, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ── Level bars ──
+const levels = [
+  { label: 'Undergraduate', count: 165, total: 299, color: MCS },
+  { label: 'Masters', count: 97, total: 299, color: ECH },
+  { label: 'PhD', count: 37, total: 299, color: G3 },
+];
+document.getElementById('levelBars').innerHTML = levels.map(l => {
+  const pct = Math.round(l.count / l.total * 100);
+  return `<div class="level-row">
+    <div class="level-label">${l.label}</div>
+    <div class="level-bar-track"><div class="level-bar-fill" style="width:${pct}%;background:${l.color}"><span>${pct}%</span></div></div>
+    <div class="level-count">${l.count}</div>
+  </div>`;
+}).join('');
+
+// ── Redirect donut ──
+new Chart(document.getElementById('redirectChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Redirectable to ECH (~71%)', 'Grad School / Other (~29%)'],
+    datasets: [{ data: [213, 86], backgroundColor: [MCS, GRAY], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '60%',
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 10 } } }
+  }
+});
+
+// ── Undergrad majors ──
+new Chart(document.getElementById('ugrdChart'), {
+  type: 'bar',
+  data: {
+    labels: ['CS (BS)', 'Aerospace', 'Mech Eng', 'Biomed Eng', 'Tech Mgmt', 'Chem Eng', 'CS (BA)', 'Elec Eng'],
+    datasets: [{ data: [42, 30, 27, 14, 11, 9, 7, 4],
+      backgroundColor: [MCS, ECH, G3, GOLD, '#7c5cbf', MCS_L, ECH_L, G3+'99'],
+      borderRadius: 3, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#f0ede8' }, beginAtZero: true, ticks: { font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ── Grad programs ──
+new Chart(document.getElementById('gradChart'), {
+  type: 'bar',
+  data: {
+    labels: ['CS (MS)', 'Data Science', 'Mech Eng (PhD)', 'Mech Eng (MS)', 'Aerospace (MS)', 'Civil Eng (PhD)', 'Elec Eng (MS)', 'Robotics (MS)'],
+    datasets: [{ data: [27, 15, 12, 12, 10, 7, 6, 4],
+      backgroundColor: [ECH, G3, MCS, MCS+'bb', ECH_L, GOLD, '#7c5cbf', G3+'99'],
+      borderRadius: 3, borderSkipped: false }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#f0ede8' }, beginAtZero: true, ticks: { font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ── Desired outcomes ──
+const outcomes = [
+  { label: 'Resume / CV', count: 119 }, { label: 'Job Search', count: 95 },
+  { label: 'Internship', count: 55 }, { label: 'Not Specified', count: 53 },
+  { label: 'General Advice', count: 38 }, { label: 'Cover Letter', count: 28 },
+  { label: 'Interview Prep', count: 20 }, { label: 'Grad School', count: 18 },
+  { label: 'Major / Minor', count: 14 }, { label: 'Networking', count: 9 },
+];
+document.getElementById('outcomeGrid').innerHTML = outcomes.map(o => {
+  const size = 22 + Math.round((o.count / 119) * 20);
+  return `<div class="outcome-tag">
+    <div class="tag-count" style="font-size:${size}px">${o.count}</div>
+    <div class="tag-label">${o.label}</div>
+  </div>`;
+}).join('');
+
+// ── MCS Advisors ──
+const advisors = [
+  { name: 'Brian Hand - Career Advising', count: 58 },
+  { name: 'Career Coaching for Grad Students', count: 53 },
+  { name: 'Sydney Annas - Career Advising', count: 35 },
+  { name: 'Prelaw Advising', count: 22 },
+  { name: 'Sam Skold - Career Advising', count: 20 },
+  { name: 'Katherine Grisak - Career Advising', count: 17 },
+  { name: 'Ben Wurzel Career Advising', count: 14 },
+  { name: 'Career Advising w/ Gazal Valvani', count: 13 },
+  { name: 'Andrew Gupton - Career Advising', count: 12 },
+  { name: 'Annie Peterson Career Advising', count: 9 },
+];
+document.getElementById('advisorList').innerHTML = advisors.map((a, i) => `
+  <div class="advisor-row">
+    <div class="advisor-rank">${i+1}</div>
+    <div class="advisor-name">${a.name}</div>
+    <div class="advisor-bar-wrap"><div class="advisor-bar" style="width:${Math.round(a.count/58*100)}%;background:${MCS}"></div></div>
+    <div class="advisor-count">${a.count}</div>
+  </div>`).join('');
+</script>
+</body>
+</html>
